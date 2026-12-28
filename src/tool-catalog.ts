@@ -187,6 +187,12 @@ export const KNOWN_TOOLS = [
     promptCommand: "kiro-cli --print",
     alternateCommands: ["kiro"],
   },
+  {
+    name: "zaly",
+    command: "zaly",
+    description: "Zaly - conversational coding agent",
+    promptCommand: "zaly -p",
+  },
 ] as const satisfies readonly KnownToolDefinition[];
 
 export type KnownToolName = (typeof KNOWN_TOOLS)[number]["name"];
