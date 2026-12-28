@@ -30,10 +30,11 @@ jobs:
           - os: ubuntu-latest
             target: bun-linux-arm64
             artifact: ai-linux-arm64
-          - os: macos-latest
+          # Bun cross-compiles macOS binaries, so the release does not wait on scarce macOS runners.
+          - os: ubuntu-latest
             target: bun-darwin-x64
             artifact: ai-darwin-x64
-          - os: macos-latest
+          - os: ubuntu-latest
             target: bun-darwin-arm64
             artifact: ai-darwin-arm64
           - os: ubuntu-latest
