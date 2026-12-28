@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 jobs:
   version:
@@ -112,6 +113,17 @@ jobs:
             exit 1
           fi
           echo "Version consistency verified: $TAG_VERSION"
+
+      # GitHub does not start workflows from pushes made with GITHUB_TOKEN, so the
+      # tag push above cannot trigger Release. workflow_dispatch is the allowed exception.
+      - name: Trigger release
+        if: steps.check.outputs.commits != '0' && steps.release.outputs.release != 'skip'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG=$(git describe --tags --abbrev=0)
+          gh workflow run release.yml --ref "$TAG"
+          echo "Dispatched Release for $TAG"
 
       - name: Output result
         run: |

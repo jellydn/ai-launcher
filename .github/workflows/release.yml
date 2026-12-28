@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - "v*"
+  # Version dispatches this on the new tag: its GITHUB_TOKEN tag push cannot trigger `push`.
+  workflow_dispatch:
 
 permissions:
   contents: write
