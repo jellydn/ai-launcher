@@ -19,7 +19,7 @@
 ## ✨ Features
 
 - **🔍 Fuzzy Search**: Interactive terminal UI with real-time filtering and keyboard navigation
-- **🔧 Auto-Detection**: Automatically finds installed AI CLIs (claude, cline, gemini, agy, opencode, amp, copilot, codex, interpreter, devin, kilo, kimi, mimo, pi, droid, ollama, cursor-agent, ccs, cmd, freebuff, grok, reasonix, omp, fx, jcode, pool, muse, qodercli, dsh, kiro)
+- **🔧 Auto-Detection**: Automatically finds installed AI CLIs (claude, cline, gemini, agy, opencode, amp, copilot, codex, interpreter, devin, kilo, kimi, mimo, pi, droid, ollama, cursor-agent, ccs, cmd, freebuff, grok, reasonix, omp, fx, jcode, pool, muse, qodercli, dsh, kiro, zaly)
 - **⚡ Direct Invocation**: Skip the menu with `ai <toolname>` or fuzzy matching
 - **🏷️ Aliases**: Define short aliases for frequently used tools (e.g., `ai c` for claude)
 - **📋 Templates**: Create command shortcuts with `$@` argument/stdin placeholders
@@ -470,6 +470,7 @@ Different AI CLIs accept prompts in different ways. The `promptCommand` and `pro
 | `qodercli` | `qodercli -p 'prompt'`                             | Print mode; `qoder` is the same tool              |
 | `dsh`      | `dsh headless 'prompt'`                            | DeepSeek Harness one-task profile                 |
 | `kiro`     | `kiro-cli --print 'prompt'`                        | Print mode; `kiro` is the same tool               |
+| `zaly`     | `zaly -p 'prompt'`                                 | One turn in a fresh, unsaved session              |
 
 **Example configuration:**
 
@@ -518,6 +519,7 @@ The following CLIs are auto-detected if installed and available in PATH:
 - `qodercli` (`qoder`) - Qoder CLI (`qodercli`, or `qoder` when that binary is installed)
 - `dsh` - DeepSeek Harness CLI (`dsh` starts a profile; `dsh headless` runs one task)
 - `kiro` - Kiro CLI (`kiro-cli`, or `kiro` when that binary is installed)
+- `zaly` - Zaly conversational coding agent (`zaly -p` runs one prompt without the TUI)
 
 **Precedence Rules:**
 
