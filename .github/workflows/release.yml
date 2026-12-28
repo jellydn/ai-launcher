@@ -4,11 +4,20 @@ on:
   push:
     tags:
       - "v*"
-  # Version dispatches this on the new tag: its GITHUB_TOKEN tag push cannot trigger `push`.
-  workflow_dispatch:
+  # Version calls this after it pushes the tag: its GITHUB_TOKEN tag push cannot trigger `push`.
+  workflow_call:
+    inputs:
+      tag:
+        description: "Release tag, such as v1.2.3"
+        required: true
+        type: string
 
 permissions:
   contents: write
+
+env:
+  # A called workflow gets the caller's github.ref (main), so take the tag from the input.
+  TAG_REF: ${{ inputs.tag && format('refs/tags/{0}', inputs.tag) || github.ref }}
 
 jobs:
   build:
@@ -34,6 +43,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG_REF }}
 
       - uses: oven-sh/setup-bun@v2
         with:
@@ -43,8 +54,8 @@ jobs:
         id: version
         run: |
           # Validate that this is a tag trigger
-          if [[ "${{ github.ref }}" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
-            VERSION="${GITHUB_REF#refs/tags/v}"
+          if [[ "$TAG_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            VERSION="${TAG_REF#refs/tags/v}"
             echo "version=$VERSION" >> $GITHUB_OUTPUT
             echo "Version: $VERSION"
           else
@@ -75,6 +86,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
+          ref: ${{ env.TAG_REF }}
           fetch-depth: 0
 
       - uses: oven-sh/setup-bun@v2
@@ -102,8 +114,8 @@ jobs:
         id: version
         run: |
           # Validate that this is a tag trigger
-          if [[ "${{ github.ref }}" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
-            VERSION="${GITHUB_REF#refs/tags/v}"
+          if [[ "$TAG_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+ ]]; then
+            VERSION="${TAG_REF#refs/tags/v}"
             echo "version=$VERSION" >> $GITHUB_OUTPUT
             echo "Version: $VERSION"
           else
@@ -116,14 +128,14 @@ jobs:
         run: |
           # Get the previous tag (second most recent)
           PREV_TAG=$(git tag --sort=-version:refname | head -2 | tail -1 2>/dev/null || echo "")
-          CURRENT_TAG="${{ github.ref_name }}"
+          CURRENT_TAG="${TAG_REF#refs/tags/}"
 
           if [ -z "$PREV_TAG" ]; then
             # First release - show recent commits
             CHANGELOG=$(git log --oneline -10)
           else
             # Get commits between previous tag and current tag
-            CHANGELOG=$(git log --oneline $PREV_TAG..$CURRENT_TAG)
+            CHANGELOG=$(git log --oneline "$PREV_TAG..$CURRENT_TAG")
           fi
           echo "changelog<<EOF" >> $GITHUB_OUTPUT
           echo "$CHANGELOG" >> $GITHUB_OUTPUT
