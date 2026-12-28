@@ -12,11 +12,12 @@ on:
 
 permissions:
   contents: write
-  actions: write
 
 jobs:
   version:
     runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.tag.outputs.tag }}
     concurrency:
       group: version-${{ github.ref }}
       cancel-in-progress: false
@@ -114,16 +115,10 @@ jobs:
           fi
           echo "Version consistency verified: $TAG_VERSION"
 
-      # GitHub does not start workflows from pushes made with GITHUB_TOKEN, so the
-      # tag push above cannot trigger Release. workflow_dispatch is the allowed exception.
-      - name: Trigger release
+      - name: Output release tag
+        id: tag
         if: steps.check.outputs.commits != '0' && steps.release.outputs.release != 'skip'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          TAG=$(git describe --tags --abbrev=0)
-          gh workflow run release.yml --ref "$TAG"
-          echo "Dispatched Release for $TAG"
+        run: echo "tag=$(git describe --tags --abbrev=0)" >> "$GITHUB_OUTPUT"
 
       - name: Output result
         run: |
@@ -134,3 +129,13 @@ jobs:
           else
             echo "Version bumped successfully (${{ steps.release.outputs.release }})"
           fi
+
+  # GitHub does not start workflows from pushes made with GITHUB_TOKEN, so the
+  # tag push above cannot trigger Release. Call it directly instead.
+  release:
+    needs: version
+    if: needs.version.outputs.tag != ''
+    uses: ./.github/workflows/release.yml
+    with:
+      tag: ${{ needs.version.outputs.tag }}
+    secrets: inherit
